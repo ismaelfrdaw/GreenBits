@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenBits</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap"
+        rel="stylesheet" />
+
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet">
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json?v=20">
+    <meta name="theme-color" content="#2e8a56">
+    <link rel="icon" type="image/png" sizes="192x192" href="img/pwa-logo.png?v=20">
+    <link rel="apple-touch-icon" href="img/pwa-logo.png?v=20">
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js?v=20')
+                    .then(reg => console.log('Service Worker registered', reg))
+                    .catch(err => console.error('Service Worker registration failed', err));
+            });
+        }
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2e8a56",
+                        "primary-dark": "#236c43",
+                        "background-light": "#f6f8f7",
+                        "background-dark": "#141e18",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1e2421", // Merged/averaged surface dark
+                        "accent-border": "#404f46",
+                        "surface-border": "#2f4236",
+                        "text-secondary": "#a2b3aa",
+                        "text-primary-light": "#121614",
+                        "text-primary-dark": "#e0e6e2",
+                        "text-secondary-light": "#6a8174",
+                        "text-secondary-dark": "#a0b3a9",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            min-height: max(884px, 100dvh);
+            overflow-x: hidden;
+        }
+
+        /* Hide scrollbar utils */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+    <style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-white antialiased">
+    <div id="root"></div>
+
+    <!-- React Dependencies -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect, createContext, useContext } = React;
+        const { createRoot } = ReactDOM;
+        const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+        // --- Context ---
+        const ThemeContext = createContext();
+
+        const ThemeProvider = ({ children }) => {
+            const [isDark, setIsDark] = useState(true);
+
+            useEffect(() => {
+                if (isDark) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            }, [isDark]);
+
+            return (
+                <ThemeContext.Provider value={{ isDark, setIsDark }}>
+                    {children}
+                </ThemeContext.Provider>
+            );
+        };
+
+        const useTheme = () => useContext(ThemeContext);
+
+        // --- Translations ---
+        const translations = {
+            es: {
+                home: 'Inicio', packs: 'Packs', community: 'Comunidad', contact: 'Contacto', audit: 'Auditoría',
+                settings: 'Ajustes', theme: 'Tema', theme_desc: 'Cambia entre claro y oscuro',
+                lang: 'Idioma', lang_desc: 'Cambia el idioma de la app', back: 'Volver', hire: 'Contratar',
+                popular: 'Más Popular', details: 'Ver detalles', select: 'Seleccionar',
+                hero_title: 'Webs rápidas, limpias y sostenibles',
+                hero_subtitle: 'Desarrollo web de bajo impacto.',
+                hero_subtitle_long: 'Desarrollo web de bajo impacto para negocios con propósito. Código optimizado, hosting verde y diseño responsable.',
+                digital_sustainability: 'Sostenibilidad Digital', features: '¿Por qué GreenBits?', resources: 'Recursos',
+                founder_spotlight_aria: 'Perfil del Fundador', founder_label: 'FUNDADOR', hello_alex: 'Hola, soy Ismael.',
+                alex_bio: 'Apasionado del diseño eco-responsable y la eficiencia digital. Mi misión es crear una web que no deje huella.',
+                founder_full_bio: 'Mi viaje comenzó con una simple pregunta: ¿Cómo podemos construir un futuro digital que respete nuestro planeta? Con años de experiencia en desarrollo web, me di cuenta de que la eficiencia no es solo cuestión de velocidad, sino de responsabilidad. En GreenBits, transformamos esa visión en realidad, creando soluciones que son tan potentes como sostenibles. Creo firmemente en la transparencia, el código limpio y el impacto positivo constante.',
+                read_full_bio: 'Leer biografía completa', sustainability_forum_aria: 'Foro de Sostenibilidad',
+                sustainability_forum: 'Foro de Sostenibilidad', view_all: 'Ver todo',
+                green_hosting_tips_title: 'Consejos para hosting verde', infrastructure_category: 'Infraestructura',
+                image_optimization_title: 'Optimización de imágenes', frontend_category: 'Frontend',
+                dark_mode_impact_title: 'Impacto del modo oscuro', design_category: 'Diseño',
+                clean_code_efficiency_title: 'Eficiencia del código limpio', backend_category: 'Backend',
+                variable_fonts_title: 'Tipografías variables',
+                eco_apis_title: 'APIs eco-responsables',
+                view_less: 'Ver menos',
+                resources_aria: 'Recursos', carbon_calc: 'Calculadora CO2', green_web: 'Web Verde',
+                ecograder: 'EcoGrader', design_guide: 'Guía de Diseño', videos_aria: 'Vídeos',
+                popular_videos: 'Vídeos Populares', future_green_web_title: 'El futuro de la Web Verde',
+                future_green_web_desc: 'Sostenibilidad digital en 2026', low_carbon_perf_title: 'Rendimiento bajo en carbono',
+                low_carbon_perf_desc: 'Optimización extrema', lets_talk: 'Hablemos',
+                contact_subtitle: 'Tu próximo proyecto sostenible empieza con un mensaje.',
+                message_sent_title: '¡Mensaje enviado!', message_sent_desc: 'Te responderemos pronto.',
+                send_another_message: 'Enviar otro mensaje', name: 'Nombre', your_name_placeholder: 'Tu nombre',
+                email: 'Email', email_placeholder: 'hola@ejemplo.com', message: 'Mensaje',
+                message_placeholder: 'Cuéntanos tu idea...', send_message: 'Enviar Mensaje',
+                location_city: 'Toledo, ES', location_desc: 'Remoto first',
+                response_time_title: 'Respuesta', response_time_desc: '< 24 horas',
+                free_audit_title: 'Auditoría Gratuita', is_your_web_eco_friendly: '¿Es tu web eco-friendly?',
+                audit_description: 'Analizamos el impacto de CO2 y velocidad de tu URL sin coste.',
+                audit_request_received: 'Solicitud recibida. Te contactaremos pronto.',
+                website_url_label: 'URL de tu sitio web', website_url_placeholder: 'https://tuweb.com',
+                request_analysis: 'Solicitar Análisis', basic_pack_detail_title: 'Pack Básico',
+                basic_pack_detail_desc: 'Tu puerta de entrada al mundo digital sostenible.',
+                minimalist_landing_page: 'Landing page minimalista', basic_on_page_seo: 'SEO on-page básico',
+                eco_web_hosting: 'Hosting web eco (1 año)', ssl_certificate: 'Certificado SSL',
+                email_support: 'Soporte vía email', business_pack_detail_title: 'Pack Negocio',
+                business_pack_detail_desc: 'Potencia tu marca con una presencia web robusta.',
+                multi_page_web_up_to_5: 'Web multipágina (hasta 5)', self_editable_management_panel: 'Panel de gestión autoeditable',
+                integrated_dynamic_blog: 'Blog dinámico integrado', advanced_web_analytics: 'Analítica web avanzada',
+                preventive_maintenance: 'Mantenimiento preventivo', ecommerce_pack_detail_title: 'Pack E-commerce',
+                ecommerce_pack_detail_desc: 'Tienda rápida y sostenible.',
+                full_store_catalog_payments: 'Tienda completa (catálogo/pagos)', smart_stock_management: 'Gestión de stock',
+                conversion_optimization: 'Optimización de conversión', eco_shipping_advice: 'Envíos eco',
+                priority_support_24_7: 'Soporte 24/7', one_time_payment_full: 'pago único',
+                what_is_included: '¿Qué incluye?', hire_this_pack: 'Contratar este Pack',
+                semilla_pack_title: 'Semilla', brote_pack_title: 'Brote', bosque_pack_title: 'Bosque',
+                forum_discussion_title: 'Discusión del Foro', carbon_calc_title: 'Calculadora de Carbono',
+                carbon_calc_desc: 'Introduce una URL para estimar su impacto ambiental.',
+                analyze_button: 'Analizar', design_guide_title: 'Guía de Diseño Sostenible',
+                design_guide_step1: '1. Minimiza el uso de imágenes pesadas.',
+                design_guide_step2: '2. Usa fuentes del sistema siempre que sea posible.',
+                design_guide_step3: '3. Evita el auto-play en vídeos.',
+                ecograder_info: 'EcoGrader puntúa tu sitio según accesibilidad, diseño y hosting verde.',
+                green_web_info: 'The Green Web Foundation ayuda a transicionar a un internet libre de fósiles.',
+                forum_post_1: '¿Alguien recomienda un hosting verde en España?',
+                forum_reply_1: '¡Hola! Yo uso uno que usa energía 100% renovable y va genial.',
+                popular_videos_title: 'Vídeos Populares',
+                quiz_cta: 'Realiza el formulario para orientarte 🚀 ✨',
+                quiz_title: 'Tu Camino Sostenible',
+                quiz_subtitle: 'Descubre qué pack se adapta mejor a tu visión 🌟',
+                quiz_start: 'Empezar Test',
+                quiz_next: 'Siguiente',
+                quiz_prev: 'Anterior',
+                quiz_result_title: '¡Tu Pack Ideal es...',
+                quiz_result_desc: 'Basado en tus respuestas, este es el plan que hará brillar tu negocio ✨',
+                quiz_restart: 'Repetir Test',
+                q1: '¿Tienes un negocio físico?', q2: '¿Quieres vender online?', q3: '¿Necesitas un blog?', q4: '¿Esperas mucho tráfico?', q5: '¿Es importante el SEO?',
+                q6: '¿Quieres pagos integrados?', q7: '¿Necesitas gestión de stock?', q8: '¿Buscas diseño minimalista?', q9: '¿Quieres analítica avanzada?', q10: '¿Necesitas soporte 24/7?',
+                q11: '¿Es para una marca personal?', q12: '¿Quieres hosting ecológico?', q13: '¿Necesitas más de 5 páginas?', q14: '¿Quieres panel autoeditable?', q15: '¿Es un proyecto sin ánimo de lucro?',
+                q16: '¿Necesitas envíos ecológicos?', q17: '¿Buscas velocidad extrema?', q18: '¿Quieres certificado SSL?', q19: '¿Necesitas mantenimiento?', q20: '¿Quieres videos integrados?',
+                q21: '¿Es una tienda de ropa?', q22: '¿Ofreces servicios legales?', q23: '¿Eres artista?', q24: '¿Buscas impacto cero?', q25: '¿Quieres crecer rápido?',
+                ans_yes: 'Sí', ans_no: 'No', ans_maybe: 'Tal vez',
+                about_title: 'Sobre Nosotros',
+                about_subtitle: 'Transformando el futuro digital',
+                about_desc1: 'En GreenBits, creemos que una web rápida no tiene por qué costar el planeta.',
+                about_desc2: 'Nuestra misión es liderar la transición hacia una web baja en carbono, combinando diseño premium con ingeniería de alto impacto y bajo consumo.',
+                about_cta: 'Nuestra Misión',
+                profile_projects: 'Proyectos',
+                profile_impact: 'Impacto Eco',
+                profile_points: 'Puntos',
+                profile_badge_title: 'Tus Logros',
+                profile_edit: 'Editar Perfil',
+                profile_logout: 'Cerrar Sesión',
+                badge_coder: 'Green Coder',
+                badge_impact: 'Impact Leader',
+                badge_expert: 'Efficiency Expert'
+            },
+            en: {
+                home: 'Home', packs: 'Packs', community: 'Community', contact: 'Contact', audit: 'Audit',
+                settings: 'Settings', theme: 'Theme', theme_desc: 'Switch between light and dark',
+                lang: 'Language', lang_desc: 'Change app language', back: 'Back', hire: 'Hire Now',
+                popular: 'Most Popular', details: 'See details', select: 'Select',
+                hero_title: 'Fast, clean, and sustainable webs',
+                hero_subtitle: 'Low-impact web development.',
+                hero_subtitle_long: 'Low-impact web development for purposeful businesses. Optimized code, green hosting, and responsible design.',
+                digital_sustainability: 'Digital Sustainability', features: 'Why GreenBits?', resources: 'Resources',
+                founder_spotlight_aria: 'Founder Profile', founder_label: 'FOUNDER', hello_alex: "Hi, I'm Ismael.",
+                alex_bio: 'Passionate about eco-responsible design and digital efficiency. My mission is to create a web that leaves no trace.',
+                founder_full_bio: 'My journey began with a simple question: How can we build a digital future that respects our planet? With years of experience in web development, I realized that efficiency is not just about speed, but about responsibility. At GreenBits, we transform that vision into reality, creating solutions that are as powerful as they are sustainable. I firmly believe in transparency, clean code, and constant positive impact.',
+                read_full_bio: 'Read full biography', sustainability_forum_aria: 'Sustainability Forum',
+                sustainability_forum: 'Sustainability Forum', view_all: 'View all',
+                green_hosting_tips_title: 'Green hosting tips', infrastructure_category: 'Infrastructure',
+                image_optimization_title: 'Image optimization', frontend_category: 'Frontend',
+                dark_mode_impact_title: 'Dark mode impact', design_category: 'Design',
+                clean_code_efficiency_title: 'Clean code efficiency', backend_category: 'Backend',
+                variable_fonts_title: 'Variable fonts',
+                eco_apis_title: 'Eco-friendly APIs',
+                view_less: 'See less',
+                resources_aria: 'Resources', carbon_calc: 'CO2 Calculator', green_web: 'Green Web',
+                ecograder: 'EcoGrader', design_guide: 'Design Guide', videos_aria: 'Videos',
+                popular_videos: 'Popular Videos', future_green_web_title: 'The Future of Green Web',
+                future_green_web_desc: 'Digital sustainability in 2026', low_carbon_perf_title: 'Low Carbon Performance',
+                low_carbon_perf_desc: 'Extreme optimization', lets_talk: 'Let\'s talk',
+                contact_subtitle: 'Your next sustainable project starts with a message.',
+                message_sent_title: 'Message sent!', message_sent_desc: 'We will get back to you soon.',
+                send_another_message: 'Send another message', name: 'Name', your_name_placeholder: 'Your name',
+                email: 'Email', email_placeholder: 'hello@example.com', message: 'Message',
+                message_placeholder: 'Tell us about your idea...', send_message: 'Send Message',
+                location_city: 'Toledo, ES', location_desc: 'Remote first',
+                response_time_title: 'Response', response_time_desc: '< 24 hours',
+                free_audit_title: 'Free Audit', is_your_web_eco_friendly: 'Is your web eco-friendly?',
+                audit_description: 'We analyze the CO2 impact and speed of your URL for free.',
+                audit_request_received: 'Request received. We will contact you soon.',
+                website_url_label: 'Your website URL', website_url_placeholder: 'https://yourweb.com',
+                request_analysis: 'Request Analysis', basic_pack_detail_title: 'Basic Pack',
+                basic_pack_detail_desc: 'Your entry point to the sustainable digital world.',
+                minimalist_landing_page: 'Minimalist landing page', basic_on_page_seo: 'Basic on-page SEO',
+                eco_web_hosting: 'Eco web hosting (1 year)', ssl_certificate: 'SSL Certificate',
+                email_support: 'Email support', business_pack_detail_title: 'Business Pack',
+                business_pack_detail_desc: 'Empower your brand with a robust web presence.',
+                multi_page_web_up_to_5: 'Multi-page web (up to 5)', self_editable_management_panel: 'Self-editable panel',
+                integrated_dynamic_blog: 'Integrated dynamic blog', advanced_web_analytics: 'Advanced web analytics',
+                preventive_maintenance: 'Preventive maintenance', ecommerce_pack_detail_title: 'E-commerce Pack',
+                ecommerce_pack_detail_desc: 'Fast and sustainable store.',
+                full_store_catalog_payments: 'Full store (catalog/payments)', smart_stock_management: 'Stock management',
+                conversion_optimization: 'Conversion optimization', eco_shipping_advice: 'Eco-shipping',
+                priority_support_24_7: '24/7 Support', one_time_payment_full: 'one-time payment',
+                what_is_included: 'What is included?', hire_this_pack: 'Hire this Pack',
+                semilla_pack_title: 'Seed', brote_pack_title: 'Sprout', bosque_pack_title: 'Forest',
+                forum_discussion_title: 'Forum Discussion', carbon_calc_title: 'Carbon Calculator',
+                carbon_calc_desc: 'Enter a URL to estimate its environmental impact.',
+                analyze_button: 'Analyze', design_guide_title: 'Sustainable Design Guide',
+                design_guide_step1: '1. Minimize the use of heavy images.',
+                design_guide_step2: '2. Use system fonts whenever possible.',
+                design_guide_step3: '3. Avoid auto-play on videos.',
+                ecograder_info: 'EcoGrader scores your site based on accessibility, design, and green hosting.',
+                green_web_info: 'The Green Web Foundation helps transition to a fossil-free internet.',
+                forum_post_1: 'Any recommendations for green hosting in Europe?',
+                forum_reply_1: 'Hi! I use one that runs on 100% renewable energy and it works great.',
+                popular_videos_title: 'Popular Videos',
+                quiz_cta: 'Take the survey to guide you 🚀 ✨',
+                quiz_title: 'Your Sustainable Path',
+                quiz_subtitle: 'Discover which pack fits your vision best 🌟',
+                quiz_start: 'Start Quiz',
+                quiz_next: 'Next',
+                quiz_prev: 'Previous',
+                quiz_result_title: 'Your Ideal Pack is...',
+                quiz_result_desc: 'Based on your answers, this is the plan that will make your business shine ✨',
+                quiz_restart: 'Restart Quiz',
+                q1: 'Do you have a physical business?', q2: 'Do you want to sell online?', q3: 'Do you need a blog?', q4: 'Do you expect high traffic?', q5: 'Is SEO important?',
+                q6: 'Do you want integrated payments?', q7: 'Do you need stock management?', q8: 'Are you looking for minimalist design?', q9: 'Do you want advanced analytics?', q10: 'Do you need 24/7 support?',
+                q11: 'Is it for a personal brand?', q12: 'Do you want eco-friendly hosting?', q13: 'Do you need more than 5 pages?', q14: 'Do you want a self-editable panel?', q15: 'Is it a non-profit project?',
+                q16: 'Do you need eco-friendly shipping?', q17: 'Looking for extreme speed?', q18: 'Do you want an SSL certificate?', q19: 'Do you need maintenance?', q20: 'Do you want integrated videos?',
+                q21: 'Is it a clothing store?', q22: 'Do you offer legal services?', q23: 'Are you an artist?', q24: 'Looking for zero impact?', q25: 'Want to grow fast?',
+                ans_yes: 'Yes', ans_no: 'No', ans_maybe: 'Maybe',
+                about_title: 'About Us',
+                about_subtitle: 'Transforming the digital future',
+                about_desc1: 'At GreenBits, we believe a fast web doesn\'t have to cost the planet.',
+                about_desc2: 'Our mission is to lead the transition to a low-carbon web, combining premium design with high-impact, low-consumption engineering.',
+                about_cta: 'Our Mission'
+            }
+        };
+
+        const LanguageContext = createContext();
+        const LanguageProvider = ({ children }) => {
+            const [lang, setLang] = useState('es');
+            const t = (key) => translations[lang][key] || key;
+            return (
+                <LanguageContext.Provider value={{ lang, setLang, t }}>
+                    {children}
+                </LanguageContext.Provider>
+            );
+        };
+        const useLang = () => useContext(LanguageContext);
+
+        // --- Shared Components ---
+        const Layout = ({ children }) => {
+            const { isDark, setIsDark } = useTheme();
+            const { lang, setLang, t } = useLang();
+            const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+            const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+            const location = useLocation();
+            const navigate = useNavigate();
+
+            const closeSidebar = () => setIsSidebarOpen(false);
+
+            return (
+                <div className="min-h-screen pb-20 bg-background-light dark:bg-background-dark text-slate-900 dark:text-white transition-colors duration-300">
+                    {/* Settings Modal */}
+                    {isSettingsOpen && (
+                        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-in fade-in duration-300">
+                            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsSettingsOpen(false)}></div>
+                            <div className="relative bg-white dark:bg-surface-dark w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-gray-100 dark:border-white/10">
+                                <div className="flex items-center justify-between mb-6">
+                                    <h3 className="text-xl font-bold">{t('settings')}</h3>
+                                    <button onClick={() => setIsSettingsOpen(false)} className="material-symbols-outlined p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full">close</button>
+                                </div>
+                                <div className="space-y-4">
+                                    <div className="flex items-center justify-between p-4 rounded-2xl bg-gray-50 dark:bg-black/20">
+                                        <div className="flex items-center gap-3">
+                                            <span className="material-symbols-outlined text-primary">{isDark ? 'dark_mode' : 'light_mode'}</span>
+                                            <div>
+                                                <p className="font-bold text-sm">{t('theme')}</p>
+                                                <p className="text-xs text-slate-500">{t('theme_desc')}</p>
+                                            </div>
+                                        </div>
+                                        <button
+                                            onClick={() => setIsDark(!isDark)}
+                                            className={`w-12 h-6 rounded-full relative transition-colors ${isDark ? 'bg-primary' : 'bg-gray-300'}`}
+                                        >
+                                            <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${isDark ? 'left-7' : 'left-1'}`}></div>
+                                        </button>
+                                    </div>
+                                    <div className="flex items-center justify-between p-4 rounded-2xl bg-gray-50 dark:bg-black/20">
+                                        <div className="flex items-center gap-3">
+                                            <span className="material-symbols-outlined text-primary">translate</span>
+                                            <div>
+                                                <p className="font-bold text-sm">{t('lang')}</p>
+                                                <p className="text-xs text-slate-500">{t('lang_desc')}</p>
+                                            </div>
+                                        </div>
+                                        <select
+                                            value={lang}
+                                            onChange={(e) => setLang(e.target.value)}
+                                            className="bg-transparent text-sm font-bold border-none focus:ring-0 cursor-pointer"
+                                        >
+                                            <option value="es" className="dark:bg-surface-dark">ES</option>
+                                            <option value="en" className="dark:bg-surface-dark">EN</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Sidebar Overlay */}
+                    {isSidebarOpen && (
+                        <div
+                            onClick={closeSidebar}
+                            className="fixed inset-0 bg-black/50 z-[60] backdrop-blur-sm animate-in fade-in duration-300"
+                        />
+                    )}
+
+                    {/* Sidebar Drawer */}
+                    <div className={`fixed inset-y-0 left-0 w-64 bg-white dark:bg-surface-dark z-[70] shadow-2xl transform transition-transform duration-300 ease-in-out ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+                        <div className="p-6 flex flex-col h-full">
+                            <div className="flex items-center justify-between mb-8">
+                                <Link to="/" onClick={closeSidebar} className="flex items-center gap-2">
+                                    <img src="img/logo.png" alt="GreenBits Logo" className="w-8 h-8 object-contain" />
+                                    <h2 className="text-lg font-bold">GreenBits</h2>
+                                </Link>
+                                <button onClick={closeSidebar} className="material-symbols-outlined p-1 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full">close</button>
+                            </div>
+
+                            <nav className="flex flex-col gap-2">
+                                {[
+                                    { path: '/', label: 'Inicio', icon: 'home' },
+                                    { path: '/sustainable', label: 'Packs Sostenibles', icon: 'grid_view' },
+                                    { path: '/community', label: 'Comunidad', icon: 'groups' },
+                                    { path: '/contact', label: 'Contacto', icon: 'mail' },
+                                    { path: '/audit', label: 'Auditoría Gratuita', icon: 'eco' },
+                                ].map((item) => (
+                                    <Link
+                                        key={item.path}
+                                        to={item.path}
+                                        onClick={closeSidebar}
+                                        className={`flex items-center gap-4 p-3 rounded-xl transition-colors ${location.pathname === item.path ? 'bg-primary/10 text-primary font-bold' : 'hover:bg-gray-100 dark:hover:bg-white/5'}`}
+                                    >
+                                        <span className="material-symbols-outlined">{item.icon}</span>
+                                        <span>{item.label}</span>
+                                    </Link>
+                                ))}
+                            </nav>
+
+                            <div className="mt-auto pt-6 border-t border-gray-100 dark:border-white/10">
+                                <button
+                                    onClick={() => { setIsDark(!isDark); closeSidebar(); }}
+                                    className="flex items-center gap-4 w-full p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-white/5 transition-colors"
+                                >
+                                    <span className="material-symbols-outlined">{isDark ? 'light_mode' : 'dark_mode'}</span>
+                                    <span>{isDark ? (lang === 'es' ? 'Modo Claro' : 'Light Mode') : (lang === 'es' ? 'Modo Oscuro' : 'Dark Mode')}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Top App Bar */}
+                    <header className="sticky top-0 z-50 flex items-center bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-md p-4 justify-between border-b border-gray-200 dark:border-white/10">
+                        <button
+                            onClick={() => setIsSidebarOpen(true)}
+                            className="text-slate-900 dark:text-white flex size-12 shrink-0 items-center justify-start cursor-pointer hover:opacity-70 transition-opacity"
+                        >
+                            <span className="material-symbols-outlined text-[28px]">menu</span>
+                        </button>
+                        <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+                            <img src="img/logo.png" alt="Logo" className="w-7 h-7 object-contain" />
+                            <h2 className="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em]">GreenBits</h2>
+                        </Link>
+                        <div className="flex items-center gap-3">
+                            <button
+                                onClick={() => setIsSettingsOpen(true)}
+                                className="flex items-center justify-center bg-transparent text-slate-900 dark:text-white p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+                            >
+                                <span className="material-symbols-outlined text-[24px]">settings</span>
+                            </button>
+                            <button
+                                onClick={() => navigate('/profile')}
+                                className="flex items-center justify-center bg-transparent text-slate-900 dark:text-white p-0 hover:opacity-70 transition-opacity"
+                            >
+                                <span className="material-symbols-outlined text-[28px]">account_circle</span>
+                            </button>
+                        </div>
+                    </header>
+
+                    <main>{children}</main>
+
+                    {/* Bottom Navigation Bar */}
+                    <nav className="fixed bottom-0 left-0 right-0 h-20 bg-white/80 dark:bg-background-dark/80 backdrop-blur-xl border-t border-gray-100 dark:border-white/5 flex items-center justify-around px-2 z-[50]">
+                        <Link to="/" className={`flex flex-col items-center gap-1 transition-all ${location.pathname === '/' ? 'text-primary scale-110' : 'text-slate-400 hover:text-slate-600'}`}>
+                            <span className="material-symbols-outlined text-[26px]">home</span>
+                            <span className="text-[10px] font-medium">{t('home')}</span>
+                        </Link>
+                        <Link to="/sustainable" className={`flex flex-col items-center gap-1 transition-all ${location.pathname === '/sustainable' ? 'text-primary scale-110' : 'text-slate-400 hover:text-slate-600'}`}>
+                            <span className="material-symbols-outlined text-[26px]">grid_view</span>
+                            <span className="text-[10px] font-medium">{t('packs')}</span>
+                        </Link>
+                        <Link to="/community" className={`flex flex-col items-center gap-1 transition-all ${location.pathname === '/community' ? 'text-primary scale-110' : 'text-slate-400 hover:text-slate-600'}`}>
+                            <span className="material-symbols-outlined text-[26px]">groups</span>
+                            <span className="text-[10px] font-medium">{t('community')}</span>
+                        </Link>
+                        <Link to="/contact" className={`flex flex-col items-center gap-1 transition-all ${location.pathname === '/contact' ? 'text-primary scale-110' : 'text-slate-400 hover:text-slate-600'}`}>
+                            <span className="material-symbols-outlined text-[26px]">mail</span>
+                            <span className="text-[10px] font-medium">{t('contact')}</span>
+                        </Link>
+                    </nav>
+                </div>
+            );
+        };
+
+        // --- Section Components ---
+        const AboutSection = () => {
+            const { t } = useLang();
+            return (
+                <section className="px-6 py-16 @container overflow-hidden relative">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 blur-3xl rounded-full -mr-32 -mt-32"></div>
+                    <div className="absolute bottom-0 left-0 w-64 h-64 bg-primary/5 blur-3xl rounded-full -ml-32 -mb-32"></div>
+
+                    <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-12 relative z-10">
+                        {/* Image Container with decorative lines */}
+                        <div className="relative w-full md:w-1/2 group">
+                            <div className="absolute -top-4 -left-4 w-24 h-24 border-t-2 border-l-2 border-primary/30 rounded-tl-3xl"></div>
+                            <div className="absolute -bottom-4 -right-4 w-24 h-24 border-b-2 border-r-2 border-primary/30 rounded-br-3xl"></div>
+
+                            <div className="relative rounded-3xl overflow-hidden shadow-2xl transition-transform duration-500 group-hover:scale-[1.02]">
+                                <img src="img/about-team.png" alt="Team" className="w-full h-auto object-cover aspect-[4/5]" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
+                                    <p className="text-white text-sm font-medium italic">"Building a greener internet, one pixel at a time."</p>
+                                </div>
+                            </div>
+
+                            {/* Decorative Line */}
+                            <svg className="absolute -right-8 top-1/2 -translate-y-1/2 w-16 h-32 hidden md:block text-primary/20" viewBox="0 0 64 128">
+                                <path d="M0,64 C32,64 32,0 64,0 M0,64 C32,64 32,128 64,128" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 4" />
+                            </svg>
+                        </div>
+
+                        <div className="w-full md:w-1/2 flex flex-col gap-6">
+                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 w-fit">
+                                <span className="text-primary text-[10px] font-black uppercase tracking-widest">{t('about_title')}</span>
+                            </div>
+                            <h2 className="text-slate-900 dark:text-white text-3xl md:text-4xl font-black leading-tight">
+                                {t('about_subtitle')}
+                            </h2>
+                            <div className="w-12 h-1 bg-primary rounded-full"></div>
+                            <p className="text-slate-600 dark:text-gray-400 text-lg leading-relaxed">
+                                {t('about_desc1')}
+                            </p>
+                            <p className="text-slate-500 dark:text-text-secondary-dark text-base leading-relaxed">
+                                {t('about_desc2')}
+                            </p>
+                            <button className="flex items-center gap-3 text-primary font-bold group mt-2">
+                                <span className="h-px w-8 bg-primary transition-all group-hover:w-12"></span>
+                                <span>{t('about_cta')}</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const QuizSection = () => {
+            const { t } = useLang();
+            const navigate = useNavigate();
+            const [step, setStep] = useState(0); // 0: Start, 1-25: Questions, 26: Result
+            const [score, setScore] = useState(0);
+
+            const questions = Array.from({ length: 25 }, (_, i) => `q${i + 1}`);
+
+            const handleAnswer = (points) => {
+                setScore(score + points);
+                if (step < 25) {
+                    setStep(step + 1);
+                } else {
+                    setStep(26);
+                }
+            };
+
+            const getRecommendation = () => {
+                if (score < 30) return { id: 'basico', title: t('basic_pack_detail_title'), icon: 'eco', color: 'text-blue-500' };
+                if (score < 55) return { id: 'negocio', title: t('business_pack_detail_title'), icon: 'rocket_launch', color: 'text-primary' };
+                return { id: 'ecommerce', title: t('ecommerce_pack_detail_title'), icon: 'shopping_cart', color: 'text-purple-500' };
+            };
+
+            const resetQuiz = () => {
+                setStep(0);
+                setScore(0);
+            };
+
+            return (
+                <section className="px-6 py-16 bg-gradient-to-b from-transparent to-primary/5 relative overflow-hidden">
+                    {/* Decorative Background Elements */}
+                    <div className="absolute top-10 left-10 text-primary/20 animate-pulse">⭐</div>
+                    <div className="absolute bottom-20 right-20 text-primary/20 animate-bounce">✨</div>
+                    <div className="absolute top-1/2 left-1/4 text-primary/10 text-4xl">★</div>
+
+                    <div className="max-w-xl mx-auto bg-white dark:bg-surface-dark rounded-[2.5rem] p-8 shadow-2xl border border-primary/10 relative z-10 transition-all duration-500">
+                        {step === 0 ? (
+                            <div className="text-center flex flex-col gap-6 py-8">
+                                <div className="size-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-2 text-primary text-4xl animate-bounce">
+                                    🚀
+                                </div>
+                                <h2 className="text-3xl font-black">{t('quiz_title')}</h2>
+                                <p className="text-slate-500 dark:text-gray-400">{t('quiz_subtitle')}</p>
+                                <button
+                                    onClick={() => setStep(1)}
+                                    className="bg-primary hover:bg-primary-dark text-white font-black py-4 px-8 rounded-2xl shadow-lg shadow-primary/30 transition-all flex items-center justify-center gap-3 group"
+                                >
+                                    <span>{t('quiz_start')}</span>
+                                    <span className="material-symbols-outlined group-hover:translate-x-1 transition-transform">bolt</span>
+                                </button>
+                                <p className="text-[10px] text-slate-400 uppercase tracking-widest font-bold">{t('quiz_cta')}</p>
+                            </div>
+                        ) : step <= 25 ? (
+                            <div className="flex flex-col gap-8 animate-in slide-in-from-right duration-300">
+                                <div className="flex justify-between items-center">
+                                    <span className="text-xs font-black text-primary uppercase tracking-widest">Pregunta {step}/25</span>
+                                    <div className="w-32 h-1.5 bg-gray-100 dark:bg-white/5 rounded-full overflow-hidden">
+                                        <div className="h-full bg-primary transition-all duration-500" style={{ width: `${(step / 25) * 100}%` }}></div>
+                                    </div>
+                                </div>
+                                <h3 className="text-2xl font-bold leading-tight min-h-[4rem]">
+                                    {t(questions[step - 1])}
+                                </h3>
+                                <div className="grid grid-cols-1 gap-3">
+                                    <button onClick={() => handleAnswer(3)} className="flex items-center justify-between p-4 rounded-2xl bg-gray-50 dark:bg-white/5 hover:bg-primary/10 border border-transparent hover:border-primary/30 transition-all text-left group">
+                                        <span className="font-bold">{t('ans_yes')}</span>
+                                        <span className="material-symbols-outlined size-8 flex items-center justify-center rounded-full bg-primary/10 text-primary opacity-0 group-hover:opacity-100 transition-opacity">check</span>
+                                    </button>
+                                    <button onClick={() => handleAnswer(2)} className="flex items-center justify-between p-4 rounded-2xl bg-gray-50 dark:bg-white/5 hover:bg-primary/10 border border-transparent hover:border-primary/30 transition-all text-left">
+                                        <span className="font-bold">{t('ans_maybe')}</span>
+                                    </button>
+                                    <button onClick={() => handleAnswer(1)} className="flex items-center justify-between p-4 rounded-2xl bg-gray-50 dark:bg-white/5 hover:bg-primary/10 border border-transparent hover:border-primary/30 transition-all text-left">
+                                        <span className="font-bold">{t('ans_no')}</span>
+                                    </button>
+                                </div>
+                                <button
+                                    onClick={() => step > 1 && setStep(step - 1)}
+                                    className="text-slate-400 text-xs font-bold flex items-center gap-1 hover:text-primary transition-colors self-start"
+                                >
+                                    <span className="material-symbols-outlined text-sm">arrow_back</span>
+                                    {t('quiz_prev')}
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="text-center flex flex-col gap-6 py-4 animate-in zoom-in duration-500">
+                                <h2 className="text-2xl font-black text-slate-500 uppercase tracking-tighter">{t('quiz_result_title')}</h2>
+                                <div className={`size-28 rounded-3xl bg-gray-50 dark:bg-white/5 flex items-center justify-center mx-auto border-2 border-primary/20 shadow-xl ${getRecommendation().color}`}>
+                                    <span className="material-symbols-outlined text-5xl">{getRecommendation().icon}</span>
+                                </div>
+                                <div>
+                                    <h3 className={`text-4xl font-black mb-2 ${getRecommendation().color}`}>{getRecommendation().title}</h3>
+                                    <p className="text-slate-500 text-sm max-w-[250px] mx-auto">{t('quiz_result_desc')}</p>
+                                </div>
+                                <div className="flex flex-col gap-3 mt-4">
+                                    <button
+                                        onClick={() => navigate(`/pack/${getRecommendation().id}`)}
+                                        className="bg-primary hover:bg-primary-dark text-white font-black h-14 rounded-2xl shadow-xl transition-all flex items-center justify-center gap-3"
+                                    >
+                                        <span>Seleccionar este Pack</span>
+                                        <span className="material-symbols-outlined">rocket_launch</span>
+                                    </button>
+                                    <button
+                                        onClick={resetQuiz}
+                                        className="text-slate-400 text-sm font-bold hover:text-primary transition-colors"
+                                    >
+                                        {t('quiz_restart')}
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </section>
+            );
+        };
+
+        // --- Screen 1: Home/Inicio ---
+        const ScreenOne = () => {
+            const { lang, t } = useLang();
+            const navigate = useNavigate();
+            return (
+                <div className="animate-in fade-in duration-500">
+                    {/* Hero Section */}
+                    <section className="relative w-full">
+                        <div className="@container">
+                            <div className="@[480px]:p-4">
+                                <div className="relative flex min-h-[480px] flex-col gap-6 bg-cover bg-center bg-no-repeat @[480px]:gap-8 items-center justify-center p-6 overflow-hidden sm:rounded-3xl shadow-2xl"
+                                    style={{ backgroundImage: 'linear-gradient(rgba(20, 30, 24, 0.7), rgba(20, 30, 24, 0.8)), url("img/hero-bg.png")' }}>
+
+                                    <div className="absolute inset-0 bg-primary/5 mix-blend-overlay"></div>
+                                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-primary/20 blur-[100px] rounded-full pointer-events-none"></div>
+                                    <div className="relative flex flex-col gap-4 text-center z-10 max-w-[600px]">
+                                        <div className="inline-flex items-center justify-center gap-2 px-3 py-1 rounded-full bg-primary/20 border border-primary/30 w-fit mx-auto backdrop-blur-sm">
+                                            <span className="material-symbols-outlined text-primary text-sm">eco</span>
+                                            <span className="text-primary text-xs font-bold uppercase tracking-widest">{t('digital_sustainability')}</span>
+                                        </div>
+                                        <h1 className="text-white text-4xl font-black leading-tight tracking-[-0.033em] @[480px]:text-5xl">
+                                            {t('hero_title')}
+                                        </h1>
+                                        <h2 className="text-text-secondary text-base font-normal leading-relaxed max-w-[450px] mx-auto opacity-90">
+                                            {t('hero_subtitle_long')}
+                                        </h2>
+                                        <div className="flex flex-col sm:flex-row gap-3 mt-4 justify-center">
+                                            <button onClick={() => navigate('/audit')} className="bg-primary hover:bg-primary-dark text-white font-bold h-12 px-8 rounded-xl transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2">
+                                                <span>{t('audit')}</span>
+                                                <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                                            </button>
+                                            <button onClick={() => navigate('/sustainable')} className="bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-bold h-12 px-8 rounded-xl transition-all border border-white/10">
+                                                {t('packs')}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <AboutSection />
+
+                    <QuizSection />
+
+                    {/* Pricing Cards Section */}
+                    <section className="py-12">
+                        <div className="px-6 max-w-lg mx-auto mb-8">
+                            <h2 className="text-slate-900 dark:text-white text-3xl font-black">{t('packs')}</h2>
+                            <p className="text-slate-500 dark:text-gray-400 mt-2">{t('hero_subtitle')}</p>
+                        </div>
+
+                        <div className="flex overflow-x-auto snap-x snap-mandatory gap-6 pt-10 pb-12 px-6 no-scrollbar">
+                            {/* Card 1 */}
+                            <div className="snap-center shrink-0 w-[300px] flex flex-col gap-5 rounded-3xl border border-solid border-gray-100 dark:border-white/5 bg-white dark:bg-surface-dark p-8 shadow-xl hover:shadow-2xl transition-all group">
+                                <div className="flex flex-col gap-2">
+                                    <h3 className="text-slate-400 dark:text-slate-500 text-xs font-black uppercase tracking-widest">{t('basic_pack_detail_title')}</h3>
+                                    <div className="flex items-baseline gap-1 text-slate-900 dark:text-white">
+                                        <span className="text-4xl font-black tracking-tight">450€</span>
+                                        <span className="text-sm font-medium opacity-50">/ {lang === 'es' ? 'único' : 'one-time'}</span>
+                                    </div>
+                                    <p className="text-slate-500 text-xs">{t('basic_pack_detail_desc').split('.')[0]}</p>
+                                </div>
+                                <div className="h-px bg-gray-50 dark:bg-white/5"></div>
+                                <div className="flex flex-col gap-3 flex-1">
+                                    {[t('minimalist_landing_page'), t('basic_on_page_seo'), t('eco_web_hosting')].map((item, i) => (
+                                        <div key={i} className="flex gap-3 items-center text-slate-600 dark:text-gray-300 text-sm">
+                                            <span className="material-symbols-outlined text-primary text-[20px]">check_circle</span>
+                                            <span>{item}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                                <button onClick={() => navigate('/pack/basico')} className="w-full cursor-pointer rounded-2xl h-12 px-4 bg-gray-50 dark:bg-white/5 text-slate-900 dark:text-white text-sm font-bold hover:bg-primary hover:text-white transition-all">
+                                    {t('details')}
+                                </button>
+                            </div>
+
+                            {/* Card 2 */}
+                            <div className="snap-center shrink-0 w-[300px] flex flex-col gap-5 rounded-3xl border-2 border-solid border-primary bg-white dark:bg-surface-dark p-8 relative shadow-2xl shadow-primary/20 z-10 transition-transform hover:scale-[1.03]">
+                                <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-white text-[10px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full shadow-lg">
+                                    {t('popular')}
+                                </div>
+                                <div className="flex flex-col gap-2">
+                                    <h3 className="text-primary text-xs font-black uppercase tracking-widest">{t('business_pack_detail_title')}</h3>
+                                    <div className="flex items-baseline gap-1 text-slate-900 dark:text-white">
+                                        <span className="text-4xl font-black tracking-tight">850€</span>
+                                        <span className="text-sm font-medium opacity-50">/ {lang === 'es' ? 'único' : 'one-time'}</span>
+                                    </div>
+                                    <p className="text-slate-500 text-xs">{t('business_pack_detail_desc').split('.')[0]}</p>
+                                </div>
+                                <div className="h-px bg-primary/10"></div>
+                                <div className="flex flex-col gap-3 flex-1">
+                                    {[t('multi_page_web_up_to_5'), t('self_editable_management_panel'), t('integrated_dynamic_blog'), t('advanced_web_analytics')].map((item, i) => (
+                                        <div key={i} className="flex gap-3 items-center text-slate-600 dark:text-gray-300 text-sm">
+                                            <span className="material-symbols-outlined text-primary text-[20px]">check_circle</span>
+                                            <span className="font-medium">{item}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                                <button onClick={() => navigate('/pack/negocio')} className="w-full cursor-pointer rounded-2xl h-12 px-4 bg-primary text-white text-sm font-black hover:bg-primary-dark transition-all">
+                                    {t('select')}
+                                </button>
+                            </div>
+
+                            {/* Card 3 */}
+                            <div className="snap-center shrink-0 w-[300px] flex flex-col gap-5 rounded-3xl border border-solid border-gray-100 dark:border-white/5 bg-white dark:bg-surface-dark p-8 shadow-xl hover:shadow-2xl transition-all group">
+                                <div className="flex flex-col gap-2">
+                                    <h3 className="text-slate-400 dark:text-slate-500 text-xs font-black uppercase tracking-widest">{t('ecommerce_pack_detail_title')}</h3>
+                                    <div className="flex items-baseline gap-1 text-slate-900 dark:text-white">
+                                        <span className="text-4xl font-black tracking-tight">1200€</span>
+                                        <span className="text-sm font-medium opacity-50">/ {lang === 'es' ? 'único' : 'one-time'}</span>
+                                    </div>
+                                    <p className="text-slate-500 text-xs">{t('ecommerce_pack_detail_desc').split('.')[0]}</p>
+                                </div>
+                                <div className="h-px bg-gray-50 dark:bg-white/5"></div>
+                                <div className="flex flex-col gap-3 flex-1">
+                                    {[t('full_store_catalog_payments'), t('smart_stock_management'), t('conversion_optimization'), t('eco_shipping_advice')].map((item, i) => (
+                                        <div key={i} className="flex gap-3 items-center text-slate-600 dark:text-gray-300 text-sm">
+                                            <span className="material-symbols-outlined text-primary text-[20px]">check_circle</span>
+                                            <span>{item}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                                <button onClick={() => navigate('/pack/ecommerce')} className="w-full cursor-pointer rounded-2xl h-12 px-4 bg-gray-50 dark:bg-white/5 text-slate-900 dark:text-white text-sm font-bold hover:bg-primary hover:text-white transition-all">
+                                    {t('details')}
+                                </button>
+                            </div>
+                            <div className="shrink-0 w-6"></div>
+                        </div>
+                    </section>
+
+                    {/* Features Section */}
+                    <section className="px-6 py-12 @container bg-gray-50 dark:bg-black/20">
+                        <div className="max-w-lg mx-auto flex flex-col gap-8">
+                            <h2 className="text-slate-900 dark:text-white text-3xl font-black leading-tight">
+                                {t('features')}
+                            </h2>
+                            <div className="grid grid-cols-1 gap-4">
+                                {[
+                                    { icon: 'eco', title: 'Sostenible', desc: 'Reducimos la huella de carbono digital optimizando cada línea de código.' },
+                                    { icon: 'speed', title: 'Rápido', desc: 'Carga instantánea que mejora tu SEO y la experiencia de usuario.' },
+                                    { icon: 'savings', title: 'Asequible', desc: 'Precios justos y transparentes diseñados para pequeños negocios.' }
+                                ].map((feat, i) => (
+                                    <div key={i} className="flex items-start gap-4 p-5 rounded-2xl bg-white dark:bg-surface-dark border border-gray-100 dark:border-accent-border hover:border-primary/30 transition-all">
+                                        <div className="p-3 rounded-xl bg-green-100 dark:bg-primary/20 text-primary">
+                                            <span className="material-symbols-outlined">{feat.icon}</span>
+                                        </div>
+                                        <div className="flex flex-col gap-1">
+                                            <h3 className="text-slate-900 dark:text-white text-base font-bold">{feat.title}</h3>
+                                            <p className="text-slate-500 dark:text-[#a2b3aa] text-sm leading-relaxed">{feat.desc}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            );
+        };
+
+        // --- Screen 2: Sustainable Home (Archive Packs) ---
+        const ScreenTwo = () => {
+            const { t } = useLang();
+            const navigate = useNavigate();
+            return (
+                <div className="animate-in fade-in duration-500 pb-12">
+                    <header className="px-6 py-12 text-center relative overflow-hidden">
+                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-primary/20 blur-[100px] rounded-full pointer-events-none"></div>
+                        <h1 className="text-4xl font-black mb-4 relative z-10">{t('packs')}</h1>
+                        <p className="text-slate-500 dark:text-gray-400 max-w-sm mx-auto relative z-10">{t('hero_subtitle_long')}</p>
+                    </header>
+
+                    <div className="grid grid-cols-1 gap-6 px-6 max-w-lg mx-auto">
+                        {[
+                            { id: 'basico', title: t('semilla_pack_title'), price: '300€', features: [t('minimalist_landing_page'), t('basic_on_page_seo'), t('eco_web_hosting')] },
+                            { id: 'negocio', title: t('brote_pack_title'), price: '600€', featured: true, features: [t('multi_page_web_up_to_5'), t('integrated_dynamic_blog'), t('advanced_web_analytics')] },
+                            { id: 'ecommerce', title: t('bosque_pack_title'), price: '1200€', features: [t('full_store_catalog_payments'), t('smart_stock_management'), t('priority_support_24_7')] }
+                        ].map((pack, i) => (
+                            <div key={i} className={`p-8 rounded-3xl border transition-all ${pack.featured ? 'border-primary bg-primary/5 shadow-xl' : 'border-gray-100 dark:border-white/5 bg-white dark:bg-surface-dark'}`}>
+                                <div className="flex justify-between items-start mb-4">
+                                    <h3 className="text-xl font-bold">{pack.title}</h3>
+                                    <span className="text-2xl font-black text-primary">{pack.price}</span>
+                                </div>
+                                <ul className="space-y-3 mb-8 text-sm opacity-80">
+                                    {pack.features.map((f, j) => (
+                                        <li key={j} className="flex gap-2 items-center">
+                                            <span className="material-symbols-outlined text-primary text-lg">check</span>
+                                            {f}
+                                        </li>
+                                    ))}
+                                </ul>
+                                <button onClick={() => navigate(`/pack/${pack.id}`)} className={`w-full h-12 rounded-2xl font-bold transition-all ${pack.featured ? 'bg-primary text-white shadow-lg' : 'bg-gray-100 dark:bg-white/5 hover:bg-primary hover:text-white'}`}>
+                                    {t('details')}
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        // --- Screen 3: Community Hub ---
+        const VideoModal = ({ videoId, onClose }) => {
+            if (!videoId) return null;
+            return (
+                <div className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4 animate-in fade-in duration-300">
+                    <button onClick={onClose} className="absolute top-4 right-4 text-white material-symbols-outlined size-12 flex items-center justify-center hover:bg-white/10 rounded-full">close</button>
+                    <div className="w-full max-w-4xl aspect-video rounded-2xl overflow-hidden shadow-2xl relative">
+                        <iframe
+                            className="w-full h-full"
+                            src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`}
+                            title="YouTube video player"
+                            frameBorder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowFullScreen
+                        ></iframe>
+                    </div>
+                </div>
+            );
+        };
+
+        const ForumModal = ({ item, onClose }) => {
+            if (!item) return null;
+            const { t } = useLang();
+            return (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-in fade-in duration-300">
+                    <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose}></div>
+                    <div className="relative bg-white dark:bg-surface-dark w-full max-w-md rounded-3xl p-6 shadow-2xl border border-gray-100 dark:border-white/10 flex flex-col gap-4">
+                        <div className="flex items-center justify-between mb-2">
+                            <h3 className="text-xl font-bold">{t('forum_discussion_title')}</h3>
+                            <button onClick={onClose} className="material-symbols-outlined p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full">close</button>
+                        </div>
+                        <div className="bg-primary/5 p-4 rounded-2xl border border-primary/10">
+                            <h4 className="font-bold text-primary mb-1">{item.title}</h4>
+                            <p className="text-sm text-slate-600 dark:text-gray-300 italic">"{t('forum_post_1')}"</p>
+                        </div>
+                        <div className="flex items-start gap-3 mt-2">
+                            <div className="size-8 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+                                <span className="material-symbols-outlined text-blue-600 text-sm">person</span>
+                            </div>
+                            <div className="flex-1 bg-gray-50 dark:bg-white/5 p-3 rounded-2xl rounded-tl-none">
+                                <p className="text-sm font-medium mb-1">EcoUser_23</p>
+                                <p className="text-xs text-slate-500">{t('forum_reply_1')}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const ResourceModal = ({ type, onClose }) => {
+            if (!type) return null;
+            const { t } = useLang();
+            const [url, setUrl] = useState('');
+            const [result, setResult] = useState(null);
+
+            const handleAnalyze = (e) => {
+                e.preventDefault();
+                setResult({ co2: (Math.random() * 2).toFixed(2), speed: 'A+' });
+            };
+
+            return (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-in fade-in duration-300">
+                    <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose}></div>
+                    <div className="relative bg-white dark:bg-surface-dark w-full max-w-md rounded-3xl p-8 shadow-2xl border border-gray-100 dark:border-white/10">
+                        <div className="flex items-center justify-between mb-6">
+                            <h3 className="text-xl font-bold">
+                                {type === 'calculate' ? t('carbon_calc_title') :
+                                    type === 'menu_book' ? t('design_guide_title') :
+                                        type === 'grade' ? t('ecograder') : t('green_web')}
+                            </h3>
+                            <button onClick={onClose} className="material-symbols-outlined p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full">close</button>
+                        </div>
+
+                        {type === 'calculate' && (
+                            <div className="flex flex-col gap-4">
+                                <p className="text-sm text-slate-500">{t('carbon_calc_desc')}</p>
+                                <form onSubmit={handleAnalyze} className="flex gap-2">
+                                    <input required type="url" placeholder="https://..." value={url} onChange={(e) => setUrl(e.target.value)} className="flex-1 rounded-xl border-gray-200 dark:bg-black/20 text-sm h-12" />
+                                    <button type="submit" className="bg-primary text-white font-bold h-12 px-4 rounded-xl text-sm">{t('analyze_button')}</button>
+                                </form>
+                                {result && (
+                                    <div className="mt-4 p-4 rounded-2xl bg-primary/10 border border-primary/20 text-center animate-in zoom-in duration-300">
+                                        <div className="text-3xl font-black text-primary mb-1">{result.co2}g <span className="text-sm">CO2</span></div>
+                                        <div className="text-xs text-primary font-bold uppercase tracking-widest italic">{result.speed} Performance</div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {type === 'menu_book' && (
+                            <div className="space-y-4">
+                                <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-800 text-sm space-y-3">
+                                    <p className="font-medium">{t('design_guide_step1')}</p>
+                                    <p className="font-medium">{t('design_guide_step2')}</p>
+                                    <p className="font-medium">{t('design_guide_step3')}</p>
+                                </div>
+                                <button onClick={onClose} className="w-full bg-primary text-white font-bold h-12 rounded-xl mt-4">Entendido</button>
+                            </div>
+                        )}
+
+                        {(type === 'grade' || type === 'public') && (
+                            <div className="space-y-4">
+                                <p className="text-sm text-slate-500 leading-relaxed">
+                                    {type === 'grade' ? t('ecograder_info') : t('green_web_info')}
+                                </p>
+                                <div className="size-20 mx-auto rounded-full bg-green-50 dark:bg-primary/10 flex items-center justify-center">
+                                    <span className="material-symbols-outlined text-primary text-4xl">{type === 'grade' ? 'grade' : 'public'}</span>
+                                </div>
+                                <button onClick={onClose} className="w-full bg-primary text-white font-bold h-12 rounded-xl mt-4">Visitar Sitio</button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const BiographyModal = ({ isOpen, onClose }) => {
+            const { t } = useLang();
+            if (!isOpen) return null;
+            return (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 animate-in fade-in duration-300">
+                    <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose}></div>
+                    <div className="bg-white dark:bg-surface-dark w-full max-w-lg rounded-[2.5rem] overflow-hidden relative z-10 shadow-2xl animate-in zoom-in duration-300 border border-white/10">
+                        <div className="h-32 bg-gradient-to-br from-primary/20 to-primary/5 relative">
+                            <button onClick={onClose} className="absolute top-6 right-6 size-10 rounded-full bg-white/20 hover:bg-white/40 backdrop-blur-md flex items-center justify-center transition-colors">
+                                <span className="material-symbols-outlined text-white">close</span>
+                            </button>
+                            <div className="absolute -bottom-10 left-8">
+                                <div className="size-20 rounded-2xl bg-white dark:bg-surface-dark border-4 border-white dark:border-surface-dark shadow-xl flex items-center justify-center text-primary/30 dark:text-white/10 overflow-hidden">
+                                    <span className="material-symbols-outlined text-5xl">account_circle</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="p-8 pt-14">
+                            <div className="mb-6 text-center">
+                                <h2 className="text-2xl font-black mb-1">Ismael</h2>
+                                <span className="text-xs font-black text-primary uppercase tracking-widest">{t('founder_label')}</span>
+                            </div>
+                            <p className="text-slate-600 dark:text-gray-300 leading-relaxed mb-6 italic text-center px-4">
+                                "{t('founder_full_bio')}"
+                            </p>
+                            <div className="grid grid-cols-2 gap-4 border-t border-gray-100 dark:border-white/5 pt-6 text-center">
+                                <div className="flex flex-col gap-1">
+                                    <span className="text-[10px] uppercase font-black text-slate-400 tracking-widest">Valores</span>
+                                    <span className="text-sm font-bold">Eficiencia & Impacto</span>
+                                </div>
+                                <div className="flex flex-col gap-1">
+                                    <span className="text-[10px] uppercase font-black text-slate-400 tracking-widest">Desde</span>
+                                    <span className="text-sm font-bold">2015</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const ScreenThree = () => {
+            const [activeVideo, setActiveVideo] = useState(null);
+            const [activeForum, setActiveForum] = useState(null);
+            const [activeResource, setActiveResource] = useState(null);
+            const [showBioModal, setShowBioModal] = useState(false);
+            const [showAllForum, setShowAllForum] = useState(false);
+            const { t, lang } = useLang();
+
+            return (
+                <div className="animate-in fade-in duration-500 pb-10">
+                    <VideoModal videoId={activeVideo} onClose={() => setActiveVideo(null)} />
+                    <ForumModal item={activeForum} onClose={() => setActiveForum(null)} />
+                    <ResourceModal type={activeResource} onClose={() => setActiveResource(null)} />
+                    <BiographyModal isOpen={showBioModal} onClose={() => setShowBioModal(false)} />
+
+                    <div className="relative flex h-full w-full max-w-md mx-auto flex-col">
+                        <main className="flex-1 flex flex-col gap-6 p-4">
+                            {/* Founder Spotlight Card */}
+                            <section aria-label={t('founder_spotlight_aria')}>
+                                <div className="bg-surface-light dark:bg-surface-dark rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 flex flex-col gap-4">
+                                    <div className="flex items-start gap-4">
+                                        <div className="relative shrink-0">
+                                            <div className="size-16 rounded-full overflow-hidden border-2 border-primary p-0.5">
+                                                <div className="w-full h-full rounded-full bg-slate-100 dark:bg-white/5 flex items-center justify-center text-primary/30">
+                                                    <span className="material-symbols-outlined text-4xl">account_circle</span>
+                                                </div>
+                                            </div>
+                                            <div className="absolute -bottom-1 -right-1 bg-primary text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-surface-light dark:border-surface-dark">
+                                                {t('founder_label')}
+                                            </div>
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                            <h2 className="text-lg font-bold text-text-primary-light dark:text-text-primary-dark leading-tight">
+                                                {t('hello_alex')}
+                                            </h2>
+                                            <p className="text-text-secondary-light dark:text-text-secondary-dark text-sm mt-1 leading-relaxed">
+                                                {t('alex_bio')}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <button
+                                        onClick={() => setShowBioModal(true)}
+                                        className="w-full py-2 px-4 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary dark:text-primary-dark text-sm font-medium transition-colors flex items-center justify-center gap-2"
+                                    >
+                                        <span>{t('read_full_bio')}</span>
+                                        <span className="material-symbols-outlined text-base">arrow_forward</span>
+                                    </button>
+                                </div>
+                            </section>
+
+                            {/* Forum Section */}
+                            <section aria-label={t('sustainability_forum_aria')}>
+                                <div className="flex items-center justify-between mb-3 px-1">
+                                    <h3 className="text-lg font-bold text-text-primary-light dark:text-text-primary-dark">{t('sustainability_forum')}</h3>
+                                    <button
+                                        onClick={() => setShowAllForum(!showAllForum)}
+                                        className="text-primary text-sm font-medium hover:underline"
+                                    >
+                                        {showAllForum ? t('view_less') : t('view_all')}
+                                    </button>
+                                </div>
+                                <div className="flex flex-col gap-3">
+                                    {[
+                                        { icon: 'dns', title: t('green_hosting_tips_title'), cat: t('infrastructure_category'), chat: 12, bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-primary' },
+                                        { icon: 'image', title: t('image_optimization_title'), cat: t('frontend_category'), chat: 8, bg: 'bg-blue-100 dark:bg-blue-900/30', text: 'text-blue-600 dark:text-blue-400' },
+                                        { icon: 'dark_mode', title: t('dark_mode_impact_title'), cat: t('design_category'), chat: 15, bg: 'bg-slate-100 dark:bg-slate-800', text: 'text-slate-600 dark:text-slate-400' },
+                                        { icon: 'code', title: t('clean_code_efficiency_title'), cat: t('backend_category'), chat: 21, bg: 'bg-amber-100 dark:bg-amber-900/30', text: 'text-amber-600 dark:text-amber-400' },
+                                        { icon: 'font_download', title: t('variable_fonts_title'), cat: t('frontend_category'), chat: 5, bg: 'bg-purple-100 dark:bg-purple-900/30', text: 'text-purple-600 dark:text-purple-400' },
+                                        { icon: 'api', title: t('eco_apis_title'), cat: t('infrastructure_category'), chat: 9, bg: 'bg-emerald-100 dark:bg-emerald-900/30', text: 'text-emerald-600 dark:text-emerald-400' }
+                                    ].slice(0, showAllForum ? 6 : 2).map((item, i) => (
+                                        <div key={i} onClick={() => setActiveForum(item)} className="group bg-surface-light dark:bg-surface-dark rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 hover:border-primary/30 transition-all cursor-pointer animate-in fade-in slide-in-from-top-2 duration-300">
+                                            <div className="flex items-start gap-3">
+                                                <div className={`shrink-0 size-10 rounded-lg ${item.bg} flex items-center justify-center ${item.text}`}>
+                                                    <span className="material-symbols-outlined">{item.icon}</span>
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <h4 className="font-semibold text-text-primary-light dark:text-text-primary-dark truncate pr-4">{item.title}</h4>
+                                                    <div className="flex items-center gap-2 mt-1">
+                                                        <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-text-secondary-light dark:text-text-secondary-dark font-medium">{item.cat}</span>
+                                                        <span className="text-xs text-text-secondary-light dark:text-text-secondary-dark flex items-center gap-0.5">
+                                                            <span className="material-symbols-outlined text-[14px]">chat_bubble</span> {item.chat}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <span className="material-symbols-outlined text-gray-400 group-hover:text-primary transition-colors">chevron_right</span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </section>
+
+                            {/* Resources Grid */}
+                            <section aria-label={t('resources_aria')}>
+                                <h3 className="text-lg font-bold text-text-primary-light dark:text-text-primary-dark mb-3 px-1">{t('resources')}</h3>
+                                <div className="grid grid-cols-2 gap-3">
+                                    {[{ i: 'calculate', t: t('carbon_calc') }, { i: 'public', t: t('green_web') }, { i: 'grade', t: t('ecograder') }, { i: 'menu_book', t: t('design_guide') }].map((r, i) => (
+                                        <button key={i} onClick={() => setActiveResource(r.i)} className="flex flex-col items-center justify-center gap-2 p-4 rounded-xl bg-surface-light dark:bg-surface-dark shadow-sm border border-gray-100 dark:border-gray-800 hover:bg-green-50 dark:hover:bg-green-900/10 transition-colors group text-center">
+                                            <div className="size-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                                                <span className="material-symbols-outlined">{r.i}</span>
+                                            </div>
+                                            <span className="text-sm font-medium text-text-primary-light dark:text-text-primary-dark">{r.t}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </section>
+
+                            {/* Video Carousel */}
+                            <section aria-label={t('videos_aria')}>
+                                <div className="flex items-center justify-between mb-3 px-1">
+                                    <h3 className="text-lg font-bold text-text-primary-light dark:text-text-primary-dark">{t('popular_videos')}</h3>
+                                </div>
+                                <div className="flex gap-4 overflow-x-auto pb-4 -mx-4 px-4 no-scrollbar snap-x">
+                                    {[
+                                        { title: t('future_green_web_title'), desc: t('future_green_web_desc'), time: '12:45', id: 'VaZo_xua8uM', img: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&q=80&w=400' },
+                                        { title: t('low_carbon_perf_title'), desc: t('low_carbon_perf_desc'), time: '8:12', id: 'Fd4koI17K1A', img: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&q=80&w=400' }
+                                    ].map((vid, i) => (
+                                        <div key={i} onClick={() => setActiveVideo(vid.id)} className="snap-start shrink-0 w-64 flex flex-col gap-2 group cursor-pointer">
+                                            <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-gray-200">
+                                                <div className="w-full h-full bg-cover bg-center transition-transform group-hover:scale-105" style={{ backgroundImage: `url("${vid.img}")` }}></div>
+                                                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors flex items-center justify-center">
+                                                    <div className="size-10 bg-white/90 rounded-full flex items-center justify-center shadow-lg backdrop-blur-sm transform group-hover:scale-110 transition-transform">
+                                                        <span className="material-symbols-outlined text-primary text-2xl ml-0.5">play_arrow</span>
+                                                    </div>
+                                                </div>
+                                                <div className="absolute bottom-2 right-2 bg-black/70 text-white text-xs font-medium px-1.5 py-0.5 rounded">{vid.time}</div>
+                                            </div>
+                                            <div>
+                                                <h4 className="font-semibold text-text-primary-light dark:text-text-primary-dark leading-tight line-clamp-1 group-hover:text-primary transition-colors">{vid.title}</h4>
+                                                <p className="text-xs text-text-secondary-light dark:text-text-secondary-dark mt-1">{vid.desc}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </section>
+                        </main>
+                    </div>
+                </div>
+            );
+        };
+
+
+        // --- New Screen: Contact ---
+        const ScreenContact = () => {
+            const [submitted, setSubmitted] = useState(false);
+            const { t } = useLang();
+            return (
+                <div className="p-4 max-w-lg mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <h2 className="text-3xl font-black mb-2">{t('lets_talk')}</h2>
+                    <p className="text-slate-500 dark:text-gray-400 mb-6">{t('contact_subtitle')}</p>
+
+                    {submitted ? (
+                        <div className="bg-primary/10 border border-primary/20 p-8 rounded-2xl text-center">
+                            <span className="material-symbols-outlined text-primary text-5xl mb-4">check_circle</span>
+                            <h3 className="text-xl font-bold mb-2">{t('message_sent_title')}</h3>
+                            <p className="text-sm text-slate-600 dark:text-gray-400">{t('message_sent_desc')}</p>
+                            <button
+                                onClick={() => setSubmitted(false)}
+                                className="mt-6 text-primary font-bold text-sm underline"
+                            >
+                                {t('send_another_message')}
+                            </button>
+                        </div>
+                    ) : (
+                        <form onSubmit={(e) => { e.preventDefault(); setSubmitted(true); }} className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-bold mb-1 ml-1">{t('name')}</label>
+                                <input required type="text" className="w-full rounded-xl border-gray-200 dark:border-white/10 dark:bg-surface-dark focus:ring-primary focus:border-primary" placeholder={t('your_name_placeholder')} />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-bold mb-1 ml-1">{t('email')}</label>
+                                <input required type="email" className="w-full rounded-xl border-gray-200 dark:border-white/10 dark:bg-surface-dark focus:ring-primary focus:border-primary" placeholder={t('email_placeholder')} />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-bold mb-1 ml-1">{t('message')}</label>
+                                <textarea required rows="4" className="w-full rounded-xl border-gray-200 dark:border-white/10 dark:bg-surface-dark focus:ring-primary focus:border-primary" placeholder={t('message_placeholder')}></textarea>
+                            </div>
+                            <button type="submit" className="w-full bg-primary hover:bg-primary-dark text-white font-bold h-12 rounded-xl shadow-lg shadow-primary/20 transition-all transform active:scale-95">
+                                {t('send_message')}
+                            </button>
+                        </form>
+                    )}
+
+                    <div className="mt-12 grid grid-cols-2 gap-4">
+                        <div className="p-4 rounded-xl bg-surface-light dark:bg-surface-dark border border-gray-100 dark:border-white/5">
+                            <span className="material-symbols-outlined text-primary mb-2">location_on</span>
+                            <h4 className="font-bold text-sm">{t('location_city')}</h4>
+                            <p className="text-xs text-slate-500">{t('location_desc')}</p>
+                        </div>
+                        <div className="p-4 rounded-xl bg-surface-light dark:bg-surface-dark border border-gray-100 dark:border-white/5">
+                            <span className="material-symbols-outlined text-primary mb-2">schedule</span>
+                            <h4 className="font-bold text-sm">{t('response_time_title')}</h4>
+                            <p className="text-xs text-slate-500">{t('response_time_desc')}</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- New Screen: Audit Modal Content ---
+        const ScreenAudit = () => {
+            const navigate = useNavigate();
+            const { t } = useLang();
+            return (
+                <div className="p-6 max-w-lg mx-auto">
+                    <div className="flex items-center gap-4 mb-8">
+                        <button onClick={() => navigate(-1)} className="material-symbols-outlined p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-full">arrow_back</button>
+                        <h2 className="text-xl font-bold">{t('free_audit_title')}</h2>
+                    </div>
+
+                    <div className="bg-gradient-to-br from-primary to-primary-dark p-6 rounded-2xl text-white mb-8">
+                        <h3 className="text-lg font-bold mb-2">{t('is_your_web_eco_friendly')}</h3>
+                        <p className="text-sm opacity-90">{t('audit_description')}</p>
+                    </div>
+
+                    <form onSubmit={(e) => { e.preventDefault(); alert(t('audit_request_received')); navigate('/'); }} className="space-y-6">
+                        <div>
+                            <label className="block text-sm font-bold mb-2">{t('website_url_label')}</label>
+                            <input required type="url" className="w-full h-12 rounded-xl border-gray-200 dark:border-white/10 dark:bg-surface-dark focus:ring-primary focus:border-primary" placeholder={t('website_url_placeholder')} />
+                        </div>
+                        <button type="submit" className="w-full bg-primary text-white font-bold h-12 rounded-xl shadow-lg">
+                            {t('request_analysis')}
+                        </button>
+                    </form>
+                </div>
+            );
+        };
+
+        // --- New Screen: Pack Detail ---
+        const ScreenPackDetail = () => {
+            const { id } = ReactRouterDOM.useParams();
+            const { t } = useLang();
+            const navigate = useNavigate();
+            const packs = {
+                basico: {
+                    title: t('basic_pack_detail_title'),
+                    price: '450€',
+                    desc: t('basic_pack_detail_desc'),
+                    features: [t('minimalist_landing_page'), t('basic_on_page_seo'), t('eco_web_hosting'), t('ssl_certificate'), t('email_support')]
+                },
+                negocio: {
+                    title: t('business_pack_detail_title'),
+                    price: '850€',
+                    desc: t('business_pack_detail_desc'),
+                    features: [t('multi_page_web_up_to_5'), t('self_editable_management_panel'), t('integrated_dynamic_blog'), t('advanced_web_analytics'), t('preventive_maintenance')]
+                },
+                ecommerce: {
+                    title: t('ecommerce_pack_detail_title'),
+                    price: '1200€',
+                    desc: t('ecommerce_pack_detail_desc'),
+                    features: [t('full_store_catalog_payments'), t('smart_stock_management'), t('conversion_optimization'), t('eco_shipping_advice'), t('priority_support_24_7')]
+                }
+            };
+            const pack = packs[id] || packs.basico;
+
+            return (
+                <div className="p-4 max-w-lg mx-auto animate-in fade-in slide-in-from-right duration-500">
+                    <button onClick={() => navigate(-1)} className="flex items-center gap-2 mb-6 text-slate-500 hover:text-primary transition-colors">
+                        <span className="material-symbols-outlined">arrow_back</span>
+                        <span className="text-sm font-bold">{t('back')}</span>
+                    </button>
+
+                    <div className="bg-white dark:bg-surface-dark border border-gray-100 dark:border-white/5 rounded-3xl p-8 shadow-xl">
+                        <div className="flex justify-between items-start mb-6">
+                            <div>
+                                <h2 className="text-3xl font-black">{pack.title}</h2>
+                                <p className="text-slate-500 dark:text-gray-400 mt-2">{pack.desc}</p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-baseline gap-2 mb-8 bg-primary/10 w-fit px-4 py-2 rounded-full">
+                            <span className="text-3xl font-bold text-primary">{pack.price}</span>
+                            <span className="text-xs text-primary font-medium opacity-70">{t('one_time_payment_full')}</span>
+                        </div>
+
+                        <h4 className="font-bold text-sm uppercase tracking-widest text-slate-400 mb-4">{t('what_is_included')}</h4>
+                        <ul className="space-y-4 mb-8">
+                            {pack.features.map((f, i) => (
+                                <li key={i} className="flex gap-3 items-center">
+                                    <div className="size-6 rounded-full bg-green-100 dark:bg-primary/20 flex items-center justify-center">
+                                        <span className="material-symbols-outlined text-primary text-sm">check</span>
+                                    </div>
+                                    <span className="text-sm font-medium">{f}</span>
+                                </li>
+                            ))}
+                        </ul>
+
+                        <button onClick={() => navigate('/contact')} className="w-full bg-primary hover:bg-primary-dark text-white font-bold h-14 rounded-2xl shadow-lg shadow-primary/20 transition-all flex items-center justify-center gap-2">
+                            <span>{t('hire_this_pack')}</span>
+                            <span className="material-symbols-outlined">rocket_launch</span>
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- Screen 4: Profile / Perfil ---
+        const ScreenProfile = () => {
+            const { t } = useLang();
+            const [isEditing, setIsEditing] = useState(false);
+            const [bio, setBio] = useState(t('alex_bio'));
+
+            const stats = [
+                { label: t('profile_projects'), value: '12', icon: 'dvr', color: 'text-blue-500' },
+                { label: t('profile_impact'), value: '85%', icon: 'eco', color: 'text-primary' },
+                { label: t('profile_points'), value: '450', icon: 'stars', color: 'text-amber-500' }
+            ];
+
+            const socials = [
+                { name: 'Instagram', handle: 'greenbits_oficial', icon: 'photo_camera', color: 'text-pink-500' },
+                { name: 'X', handle: '@alumno727688', icon: 'alternate_email', color: 'text-slate-900 dark:text-white' },
+                { name: 'TikTok', handle: '@greenbits', icon: 'music_note', color: 'text-black dark:text-white' },
+                { name: 'YouTube', handle: 'GreenBits', icon: 'play_circle', color: 'text-red-600' },
+                { name: 'LinkedIn', handle: 'GreenBits', icon: 'business', color: 'text-blue-700' }
+            ];
+
+            return (
+                <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 pb-24">
+                    {/* Header Banner */}
+                    <div className="h-48 bg-gradient-to-r from-primary/20 via-primary/5 to-transparent relative">
+                        <div className="absolute -bottom-12 left-6">
+                            <div className="size-24 rounded-3xl bg-white dark:bg-surface-dark border-4 border-white dark:border-surface-dark shadow-xl flex items-center justify-center text-slate-300 dark:text-white/10">
+                                <span className="material-symbols-outlined text-6xl">account_circle</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="px-6 mt-16 flex flex-col gap-8">
+                        {/* Name & Bio */}
+                        <div>
+                            <h1 className="text-3xl font-black mb-2">Ismael</h1>
+                            {isEditing ? (
+                                <textarea
+                                    value={bio}
+                                    onChange={(e) => setBio(e.target.value)}
+                                    className="w-full p-4 rounded-2xl bg-gray-50 dark:bg-white/5 border border-primary/20 focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm text-slate-600 dark:text-gray-300 min-h-[100px]"
+                                />
+                            ) : (
+                                <p className="text-slate-500 dark:text-gray-400 max-w-md">
+                                    {bio}
+                                </p>
+                            )}
+                        </div>
+
+                        {/* Stats Grid */}
+                        <div className="grid grid-cols-3 gap-3">
+                            {stats.map((stat, i) => (
+                                <div key={i} className="bg-white dark:bg-white/5 p-4 rounded-3xl border border-gray-100 dark:border-white/10 flex flex-col items-center text-center gap-1">
+                                    <span className={`material-symbols-outlined ${stat.color} mb-1`}>{stat.icon}</span>
+                                    <span className="text-xl font-black">{stat.value}</span>
+                                    <span className="text-[10px] uppercase font-bold text-slate-400 tracking-widest">{stat.label}</span>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Social Media Links */}
+                        <div className="flex flex-col gap-4">
+                            <h2 className="text-xs font-black uppercase tracking-widest text-primary">Redes Sociales</h2>
+                            <div className="grid grid-cols-1 gap-2">
+                                {socials.map((social, i) => (
+                                    <div key={i} className="flex items-center gap-4 p-4 bg-gray-50 dark:bg-white/5 rounded-2xl group hover:bg-primary/5 transition-colors">
+                                        <div className={`size-10 rounded-xl bg-white dark:bg-surface-dark flex items-center justify-center ${social.color} shadow-sm`}>
+                                            <span className="material-symbols-outlined">{social.icon}</span>
+                                        </div>
+                                        <div className="flex flex-col">
+                                            <span className="font-bold text-sm">{social.name}</span>
+                                            <span className="text-xs text-slate-400">{social.handle}</span>
+                                        </div>
+                                        <span className="material-symbols-outlined ml-auto text-primary opacity-40 group-hover:translate-x-1 transition-transform">open_in_new</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="flex flex-col gap-3 pt-4">
+                            <button
+                                onClick={() => setIsEditing(!isEditing)}
+                                className={`w-full h-14 rounded-2xl font-black shadow-lg transition-all flex items-center justify-center gap-2 ${isEditing ? 'bg-primary text-white shadow-primary/20' : 'bg-gray-100 dark:bg-white/5 text-slate-700 dark:text-white'}`}
+                            >
+                                <span className="material-symbols-outlined">{isEditing ? 'check' : 'edit'}</span>
+                                {isEditing ? 'Guardar Cambios' : t('profile_edit')}
+                            </button>
+                            <button className="w-full h-14 rounded-2xl bg-transparent text-slate-400 font-bold flex items-center justify-center gap-2">
+                                <span className="material-symbols-outlined text-sm">logout</span>
+                                {t('profile_logout')}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            return (
+                <LanguageProvider>
+                    <ThemeProvider>
+                        <MemoryRouter>
+                            <Layout>
+                                <Routes>
+                                    <Route path="/" element={<ScreenOne />} />
+                                    <Route path="/sustainable" element={<ScreenTwo />} />
+                                    <Route path="/community" element={<ScreenThree />} />
+                                    <Route path="/contact" element={<ScreenContact />} />
+                                    <Route path="/audit" element={<ScreenAudit />} />
+                                    <Route path="/pack/:id" element={<ScreenPackDetail />} />
+                                    <Route path="/profile" element={<ScreenProfile />} />
+                                </Routes>
+                            </Layout>
+                        </MemoryRouter>
+                    </ThemeProvider>
+                </LanguageProvider>
+            );
+        };
+
+        const init = () => {
+            const rootElement = document.getElementById('root');
+            if (rootElement) {
+                const root = createRoot(rootElement);
+                root.render(<App />);
+            }
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+
+</html>

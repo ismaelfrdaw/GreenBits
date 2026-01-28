@@ -1,0 +1,23 @@
+{
+  "name": "GreenBits",
+  "short_name": "GreenBits",
+  "description": "Desarrollo web de bajo impacto.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "theme_color": "#2e8a56",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "img/pwa-logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/pwa-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
